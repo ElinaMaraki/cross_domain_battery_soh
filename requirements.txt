@@ -1,0 +1,9 @@
+# Validation environment: Python 3.12.10
+# Validation platform: macOS-26.5.1-arm64-arm-64bit
+# Requires Python >=3.12.
+
+torch==2.11.0
+numpy==2.3.4
+pandas==2.3.3
+scipy==1.17.0
+matplotlib==3.10.7

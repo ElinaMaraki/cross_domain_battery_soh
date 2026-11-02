@@ -1,0 +1,48 @@
+{
+  "experiment": "cross",
+  "member_training": {
+    "learning_rate": 0.001,
+    "batch_size": 20,
+    "kappa1": 1.0,
+    "kappa2": 0.05,
+    "kappa3": 0.2,
+    "min_epochs": 20,
+    "max_epochs": 200,
+    "rmse_threshold": 0.05,
+    "early_stopping_epochs": 30,
+    "min_delta": 0.0001,
+    "v_min": 3.5,
+    "v_max": 4.0,
+    "delta_v": 0.01
+  },
+  "student": {
+    "learning_rate": 0.001,
+    "batch_size": 20,
+    "kappa1": 1.0,
+    "kappa2": 0.05,
+    "kappa3": 0.2,
+    "min_epochs": 20,
+    "max_epochs": 200,
+    "early_stopping_epochs": 30,
+    "min_delta": 0.0001,
+    "v_min": 3.5,
+    "v_max": 4.0,
+    "delta_v": 0.01,
+    "seed": 45,
+    "source_split_seed": 42,
+    "beta_kd": 0.25
+  },
+  "swarm": {
+    "n_swarm": 100,
+    "base_seed": 42,
+    "source_split_seed": 42,
+    "select_batch_size": 20
+  },
+  "replicate_seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ]
+}

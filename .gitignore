@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.idea/
+.DS_Store
+runs/
+.cache/
+*.egg-info/
+# Preserve small CSVs and reports; large local data/checkpoints are not committed.
+data/raw/
+data/*.mat
+artifacts/**/*.pt
