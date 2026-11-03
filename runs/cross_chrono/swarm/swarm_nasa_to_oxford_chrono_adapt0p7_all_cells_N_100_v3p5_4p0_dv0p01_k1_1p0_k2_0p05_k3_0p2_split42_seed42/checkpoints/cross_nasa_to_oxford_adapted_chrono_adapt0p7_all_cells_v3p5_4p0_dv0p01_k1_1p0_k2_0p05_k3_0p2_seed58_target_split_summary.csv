@@ -1,0 +1,9 @@
+cell_id,total_count,adaptation_count,test_count,adaptation_first_cycle,adaptation_last_cycle,test_first_cycle,test_last_cycle
+Cell1,78,55,23,0,5900,6000,8200
+Cell2,73,52,21,0,5600,5700,7700
+Cell3,76,54,22,0,5900,6000,8100
+Cell4,47,33,14,0,3500,3600,5100
+Cell5,46,33,13,0,3500,3600,5000
+Cell6,46,33,13,0,3500,3600,5000
+Cell7,77,54,23,0,5800,5900,8100
+Cell8,76,54,22,0,5900,6000,8100

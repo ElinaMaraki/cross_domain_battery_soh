@@ -3,10 +3,35 @@ __pycache__/
 .venv/
 .idea/
 .DS_Store
-runs/
 .cache/
 *.egg-info/
-# Preserve small CSVs and reports; large local data/checkpoints are not committed.
+
+# Keep metadata and documentation; distribute the large raw inputs separately.
 data/raw/
 data/*.mat
-artifacts/**/*.pt
+
+# Keep run CSVs, plots, student checkpoints, and standalone model checkpoints.
+# Omit the bulky swarm member checkpoints except those needed below.
+runs/**/checkpoints/*.pt
+
+# Saved retained members used by the current chronological future-test evaluation.
+# These are member seeds from member_summary.csv, not member IDs.
+# Review this list if the saved retained groups change after a new swarm run.
+!runs/cross_chrono/swarm/**/checkpoints/*_seed45.pt
+!runs/cross_chrono/swarm/**/checkpoints/*_seed55.pt
+!runs/cross_chrono/swarm/**/checkpoints/*_seed63.pt
+!runs/cross_chrono/swarm/**/checkpoints/*_seed64.pt
+!runs/cross_chrono/swarm/**/checkpoints/*_seed65.pt
+!runs/cross_chrono/swarm/**/checkpoints/*_seed66.pt
+!runs/cross_chrono/swarm/**/checkpoints/*_seed79.pt
+!runs/cross_chrono/swarm/**/checkpoints/*_seed81.pt
+!runs/cross_chrono/swarm/**/checkpoints/*_seed91.pt
+!runs/cross_chrono/swarm/**/checkpoints/*_seed92.pt
+!runs/cross_chrono/swarm/**/checkpoints/*_seed112.pt
+!runs/cross_chrono/swarm/**/checkpoints/*_seed115.pt
+!runs/cross_chrono/swarm/**/checkpoints/*_seed120.pt
+!runs/cross_chrono/swarm/**/checkpoints/*_seed129.pt
+!runs/cross_chrono/swarm/**/checkpoints/*_seed131.pt
+!runs/cross_chrono/swarm/**/checkpoints/*_seed132.pt
+!runs/cross_chrono/swarm/**/checkpoints/*_seed135.pt
+!runs/cross_chrono/swarm/**/checkpoints/*_seed141.pt

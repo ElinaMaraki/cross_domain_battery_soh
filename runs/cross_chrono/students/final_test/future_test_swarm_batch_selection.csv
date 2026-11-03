@@ -1,0 +1,9 @@
+cell_id,source_batch_id,source_selection_mode,retained_member_ids,N_retained,n_test
+Cell1,2,quartile_rule,"21,50,73,78,87,99",6,23
+Cell2,5,quartile_rule,"23,50,73,99",4,21
+Cell3,8,quartile_rule,"21,23,50,73,78,87,99",7,22
+Cell4,10,quartile_rule,"3,13,21,22,23,24,37,39,49,50,70,73,78,87,89,93,99",17,14
+Cell5,12,quartile_rule,"3,21,22,23,24,37,39,49,70,73,78,87,89,90,93,99",16,13
+Cell6,14,quartile_rule,"3,21,22,23,24,37,39,49,70,73,78,87,89,90,93,99",16,13
+Cell7,17,quartile_rule,"13,21,22,23,37,39,49,50,70,73,78,87,89,93,99",15,23
+Cell8,20,quartile_rule,"21,23,37,39,50,70,73,78,87,89,99",11,22

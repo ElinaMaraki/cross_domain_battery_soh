@@ -35,7 +35,11 @@ from src.training.dataloaders import SourceDataset, StudentTargetDataset, split_
 from src.training.train import source_val, train_student_one_epoch
 from src.utils.metrics import regression_error_metrics
 
-DEFAULT_TEACHER_CSV = PROJECT_ROOT / "artifacts" / "cross" / "swarm" / "swarm_predictions.csv"
+DEFAULT_TEACHER_CSV = (
+    PROJECT_ROOT / "runs" / "cross" / "swarm"
+    / "swarm_nasa_to_oxford_all_cells_N_100_v3p5_4p0_dv0p01_k1_1p0_k2_0p05_k3_0p2_split42_seed42"
+    / "swarm_predictions.csv"
+)
 STUDENT_MODELS_DIR = PROJECT_ROOT / "runs" / "cross" / "students"
 SAMPLE_COLUMNS = ["cell_id", "cycle_name", "cycle_number", "SOH"]
 
@@ -50,7 +54,7 @@ def run_cross_student(
     kappa2: float = 0.05,
     kappa3: float = 0.2,
     beta_kd: float = 0.25,
-    min_epochs: int = 20,
+    min_epochs: int = 80,
     max_epochs: int = 200,
     early_stopping_epochs: int = 30,
     min_delta: float = 1e-4,
@@ -163,20 +167,21 @@ transductive experiment. No chronological holdout or fixed cycle window is used.
             "f3": train_metrics["f3"], "f4_kd": train_metrics["f4_kd"],
             "source_train_rmse": train_metrics["source_rmse"], "source_val_rmse": val_rmse,
         })
-        if val_rmse < best_val_rmse - min_delta:
+        if epoch < min_epochs:
+            continue
+        if best_state_dict is None:
+            best_val_rmse = val_rmse
+            best_epoch = epoch
+            best_state_dict = copy.deepcopy(model.state_dict())
+            epochs_without_improvement = 0
+        elif val_rmse < best_val_rmse - min_delta:
             best_val_rmse = val_rmse
             best_epoch = epoch
             best_state_dict = copy.deepcopy(model.state_dict())
             epochs_without_improvement = 0
         else:
             epochs_without_improvement += 1
-        if verbose and (epoch <= 5 or epoch % 10 == 0):
-            print(
-                f"Epoch {epoch:03d}/{max_epochs} | loss={train_metrics['loss']:.6f} | "
-                f"base={train_metrics['base_loss']:.6f} | KD={train_metrics['kd_loss']:.6f} | "
-                f"source_val_RMSE={val_rmse:.6f}"
-            )
-        if epoch >= min_epochs and epochs_without_improvement >= early_stopping_epochs:
+        if epochs_without_improvement >= early_stopping_epochs:
             if verbose:
                 print(f"Early stopping at epoch {epoch}")
             break
@@ -255,4 +260,4 @@ transductive experiment. No chronological holdout or fixed cycle window is used.
 
 
 if __name__ == "__main__":
-    run_cross_student(seed=45, beta_kd=0.25)
+    run_cross_student(seed=46, beta_kd=0.25)

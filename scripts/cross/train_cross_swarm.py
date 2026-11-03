@@ -21,7 +21,6 @@ from src.training.swarm import (
     UNCERTAINTY_STD_FLOOR,
     clean_soh_predictions,
     compute_per_battery_swarm_metrics,
-    make_swarm_plot,
 )
 from src.data.cross_dataset_builder import NASA_METADATA_PATH, OXFORD_CELL_IDS, OXFORD_MAT_PATH
 from src.training.swarm import sample_keys, select_retained_members
@@ -57,7 +56,6 @@ def run_cross_swarm(
     select_batch_size: int = 20,
     output_dir: str | Path = SWARM_MODELS_DIR,
     training_config: dict | None = None,
-    make_plots: bool = True,
     verbose: bool = True,
 ) -> dict:
     """Train cross-model members and mirror the current NASA swarm analysis.
@@ -95,7 +93,6 @@ def run_cross_swarm(
             "swarm_predictions": "swarm_predictions.csv",
             "per_cell_metrics": "swarm_per_cell_metrics.csv",
             "swarm_summary": "swarm_summary.csv",
-            "plot": "swarm_curve.png",
         }.items()
     }
     member_rows, member_preds = [], []
@@ -113,7 +110,6 @@ def run_cross_swarm(
             output_dir=checkpoint_dir,
             save_outputs=False,
             save_checkpoint=True,
-            make_plots=False,
             verbose=verbose,
         )
         results = result["target_results"].sort_values(SORT_COLUMNS).reset_index(drop=True)
@@ -265,16 +261,6 @@ def run_cross_swarm(
     }
     swarm_summary_df = pd.DataFrame([summary])
     swarm_summary_df.to_csv(paths["swarm_summary"], index=False)
-    if make_plots:
-        import matplotlib
-
-        matplotlib.use("Agg")
-        make_swarm_plot(
-            target_meta=target_meta, member_preds=cleaned,
-            mean_pred_all=selection["mean_all"], mean_pred_retained=selection["mean_retained"],
-            effective_std_retained=swarm_pred_df["y_pred_effective_std_retained"].to_numpy(),
-            target_battery_ids=sorted(OXFORD_CELL_IDS), out_path=paths["plot"],
-        )
     if verbose:
         print(f"\nCross swarm on all Oxford adaptation targets ({len(target_meta)} samples):")
         print(

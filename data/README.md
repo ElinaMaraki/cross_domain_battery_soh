@@ -12,4 +12,4 @@ The cleaned pipeline retains 2,261 NASA source rows from 31 batteries and 519 Ox
 
 Raw NASA discharge and impedance time-series files are omitted because neither retained experiment reads them. Other spreadsheets and unrelated prepared datasets are omitted. Do not replace the included data with a different dataset revision while expecting the same sample membership or stored result values.
 
-Run `python -m scripts.reproduce verify` from the project root to check the copied files against `artifact_manifest.json`.
+Place these inputs at the paths above before running training or evaluation. The NASA raw CSVs and Oxford MAT file are excluded from ordinary Git tracking; include them separately when sharing the project.

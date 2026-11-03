@@ -26,7 +26,6 @@ from src.data.cross_dataset_builder import (
 )
 from src.models.dnn import SimpleAdaptDNN
 from src.training.evaluation import evaluate_target_source_path
-from src.training.plots import make_experiment_plots
 from src.training.dataloaders import SourceDataset, TargetDataset, split_source_train_val
 from src.training.train import source_val, train_one_epoch
 
@@ -57,8 +56,6 @@ def run_single_cross_experiment(
     output_dir: str | Path = MODELS_DIR,
     save_outputs: bool = True,
     save_checkpoint: bool = True,
-    make_plots: bool = True,
-    show_plots: bool = False,
     verbose: bool = True,
 ) -> dict:
     """Adapt on all Oxford inputs and eight anchors; validate on NASA labels only.
@@ -101,9 +98,6 @@ def run_single_cross_experiment(
     predictions_path = output_dir / f"{run_name}_target_predictions.csv"
     per_cell_path = output_dir / f"{run_name}_per_cell_metrics.csv"
     summary_path = output_dir / "cross_experiment_summary.csv"
-    rmse_plot_path = output_dir / f"{run_name}_rmse.png"
-    loss_plot_path = output_dir / f"{run_name}_losses.png"
-    target_plot_path = output_dir / f"{run_name}_target_curves.png"
 
     data = build_cross_dataset(
         mat_path=mat_path,
@@ -287,11 +281,6 @@ def run_single_cross_experiment(
             summary_df = pd.concat([previous, summary_df], ignore_index=True)
         summary_df.to_csv(summary_path, index=False)
 
-    if make_plots:
-        make_experiment_plots(
-            history_df, target_results, rmse_plot_path, loss_plot_path, target_plot_path,
-            save_outputs=save_outputs, show_plots=show_plots,
-        )
     if verbose:
         print(f"Best NASA validation RMSE: {best_val_rmse:.6f} at epoch {best_epoch}")
         print(f"Oxford target RMSE: {target_eval['rmse']:.6f} | MAE: {target_eval['mae']:.6f}")

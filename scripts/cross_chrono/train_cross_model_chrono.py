@@ -21,7 +21,6 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.training.evaluation import evaluate_target_source_path
-from src.training.plots import make_experiment_plots
 from src.training.evaluation import evaluate_target
 from src.utils.reproducibility import set_seed
 from src.data.cross_dataset_builder import (
@@ -62,8 +61,6 @@ def run_single_cross_experiment(
     output_dir: str | Path = MODELS_DIR,
     save_outputs: bool = True,
     save_checkpoint: bool = True,
-    make_plots: bool = True,
-    show_plots: bool = False,
     verbose: bool = True,
     adapt_fraction: float = 0.70,
     evaluate_test: bool = False,
@@ -114,9 +111,6 @@ def run_single_cross_experiment(
     split_path = output_dir / f"{run_name}_target_split.csv"
     split_summary_path = output_dir / f"{run_name}_target_split_summary.csv"
     summary_path = output_dir / "cross_chrono_experiment_summary.csv"
-    rmse_plot_path = output_dir / f"{run_name}_rmse.png"
-    loss_plot_path = output_dir / f"{run_name}_losses.png"
-    target_plot_path = output_dir / f"{run_name}_adaptation_curves.png"
 
     data = build_cross_dataset(
         mat_path=mat_path, metadata_path=metadata_path,
@@ -309,11 +303,6 @@ def run_single_cross_experiment(
             summary_df = pd.concat([previous, summary_df], ignore_index=True)
         summary_df.to_csv(summary_path, index=False)
 
-    if make_plots:
-        make_experiment_plots(
-            history_df, target_results, rmse_plot_path, loss_plot_path, target_plot_path,
-            save_outputs=save_outputs, show_plots=show_plots,
-        )
     if verbose:
         print(f"Best NASA validation RMSE: {best_val_rmse:.6f} at epoch {best_epoch}")
         print(
