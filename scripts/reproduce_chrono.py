@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+import subprocess
 import sys
 
 root = Path(__file__).resolve().parents[1]
@@ -21,7 +22,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     stages = parser.add_mutually_exclusive_group()
     for stage, help_text in (
-        ("all", "Run model, swarm, students, and future-test evaluation (default)."),
+        ("all", "Run model, swarm, students, future-test evaluation, and plots (default)."),
         ("model", "Train the single chronological adaptation model."),
         ("swarm", "Train only the chronological swarm."),
         ("student", "Train students using an existing chronological teacher."),
@@ -57,6 +58,7 @@ def main():
         parser.add_argument(*flags, type=value_type, help=f"Default: {default}.")
     parser.add_argument("--teacher-csv", type=Path, help="Teacher for --student or --evaluate; defaults to the chosen chronological swarm in runs/.")
     parser.add_argument("--output-dir", type=Path, help="Experiment output root (default: runs/cross_chrono).")
+    parser.add_argument("--no-plots", "-noplots", action="store_true", help="Skip the final plotting step in --all.")
     args = parser.parse_args()
 
     for settings in (member, student, swarm):
@@ -92,7 +94,7 @@ def main():
     if args.stage in {"all", "model"}:
         from scripts.cross_chrono.train_cross_model_chrono import run_single_cross_experiment
 
-        run_single_cross_experiment(
+        model_result = run_single_cross_experiment(
             seed=args.model_seed if args.model_seed is not None else swarm["base_seed"],
             source_split_seed=swarm["source_split_seed"],
             output_dir=output / "model", **member,
@@ -100,18 +102,20 @@ def main():
     if args.stage in {"all", "swarm"}:
         from scripts.cross_chrono.train_cross_swarm_chrono import run_cross_swarm
 
-        result = run_cross_swarm(
+        swarm_result = run_cross_swarm(
             **swarm, training_config=member, output_dir=output / "swarm",
         )
-        teacher_csv = result["paths"]["swarm_predictions"]
+        teacher_csv = swarm_result["paths"]["swarm_predictions"]
     if args.stage in {"all", "student"}:
         from scripts.cross_chrono.train_cross_student_chrono import run_cross_student
 
         if teacher_csv is not None:
             student["teacher_csv"] = teacher_csv
+        student_run_dirs = []
         for seed in seeds:
             result = run_cross_student(seed=seed, output_dir=output / "students", **student)
             student_root = Path(result["output_dir"]).parent
+            student_run_dirs.append(result["output_dir"])
     if args.stage in {"all", "evaluate"}:
         from scripts.cross_chrono.evaluate_cross_chrono import main as evaluate_cross_chrono
 
@@ -120,6 +124,23 @@ def main():
             teacher_csv=teacher_csv, seeds=seeds, adapt_fraction=member["adapt_fraction"],
             v_min=student["v_min"], v_max=student["v_max"], delta_v=student["delta_v"],
         )
+
+    if args.stage == "all" and not args.no_plots:
+        print("\nGenerating plots for this chronological experiment...")
+        plot_runs = [
+            ("plot_single_model_results.py", output / "model"),
+            ("plot_swarm_results.py", swarm_result["output_dir"]),
+        ]
+        plot_runs.extend(("plot_student_results.py", run_dir) for run_dir in student_run_dirs)
+        plot_runs.append(("plot_student_results.py", output / "students/final_test"))
+        for script, run_dir in plot_runs:
+            command = [
+                sys.executable, str(PROJECT_ROOT / "scripts/plots" / script),
+                "--run-dir", str(run_dir),
+            ]
+            if script == "plot_single_model_results.py":
+                command += ["--run-name", model_result["run_name"]]
+            subprocess.run(command, check=True)
 
 
 if __name__ == "__main__":

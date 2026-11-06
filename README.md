@@ -11,7 +11,7 @@ Code for reproducing the selected battery SOH experiments and exporting the fina
 |---|---:|---:|---|
 | Main retained teacher, 100 members | 0.039110 | 0.031576 | All 519 Oxford adaptation inputs |
 | Main selected student, beta=0.25, seed=45 | 0.028842 | 0.022776 | All 519 Oxford adaptation inputs |
-| Chronological students, five seeds | 0.051192 ± 0.012617 | 0.043853 ± 0.013271 | 151 reserved future inputs |
+| Chronological students, five seeds | 0.058418 ± 0.008806 | 0.051313 ± 0.009585 | 151 reserved future inputs |
 
 Errors are SOH fractions. The five-seed standard deviations use `ddof=0`.
 
@@ -36,14 +36,21 @@ The required inputs are `data/metadata.csv`, the NASA charge CSVs in `data/raw/`
 The chosen defaults are in [configs/cross.json](configs/cross.json) and [configs/cross_chrono.json](configs/cross_chrono.json): 100 swarm members, `kappa2=0.05`, `beta_kd=0.25`, main student seed 45, and chronological student seeds 42–46.
 
 ```bash
-# Main experiment: single model, swarm, chosen student, and deployment headers.
+# Main experiment: single model, swarm, chosen student, deployment headers, and plots.
 python scripts/reproduce_main.py --all
 
-# Chronological experiment: single model, swarm, five students, and future testing.
+# Chronological experiment: single model, swarm, five students, future testing, and plots.
 python scripts/reproduce_chrono.py --all
 ```
 
-Each full workflow passes its newly trained swarm predictions to its students. The main workflow exports that student's checkpoint; the chronological workflow evaluates its students using that teacher's saved split.
+Each full workflow passes its newly trained swarm predictions to its students. The main workflow exports that student's checkpoint; the chronological workflow evaluates its students using that teacher's saved split. Both `--all` workflows then call the separate plotting scripts for the model, swarm, and students from that run. The chronological workflow also plots its future-test results. Images are saved in each run's `plots/` subfolder, with single-model plots grouped under the run's filename prefix.
+
+Add `--no-plots` (also accepted as `-noplots`) to skip the final plotting step while running the complete pipeline:
+
+```bash
+python scripts/reproduce_main.py --all --no-plots
+python scripts/reproduce_chrono.py --all --no-plots
+```
 
 Run individual stages when the other files already exist:
 
@@ -140,6 +147,54 @@ python deployment/ra6m3/export_test_vectors.py
 Both headers are written to `deployment/ra6m3/generated/` by default.
 
 See [deployment/README.md](deployment/README.md) for file descriptions and the four files to copy into the Renesas e² studio project.
+
+### Embedded deployment results
+
+The selected distilled student (`beta_kd=0.25`, seed 45) was deployed on a Renesas RA6M3 microcontroller to measure its memory footprint and inference performance for battery-management applications.
+
+| Model footprint | Measured result |
+|---|---:|
+| Trainable parameters | 3,121 |
+| Model weights (FP32) | ~12.2 KiB |
+| Application Flash usage | ~19.7 KiB |
+| SRAM usage | ~6.25 KiB |
+| Heap usage | 0 B |
+| Peak stack usage | ~136 B |
+
+| Inference performance | Result |
+|---|---|
+| MCU | Renesas RA6M3 |
+| Input size | 51-point normalized partial charging feature vector |
+| Average inference latency | ~3.304 ms |
+| Output | Single SOH estimate |
+| Output range | [0, 1] |
+
+The input features correspond to the 3.5–4.0 V charging interval. Only the compact student is needed for deployment; the original 100-member swarm is used during training.
+
+### Numerical verification
+
+Ten representative Oxford input vectors were evaluated with both PyTorch and the RA6M3 implementation. The reported maximum difference was effectively zero at the recorded precision. The PyTorch reference outputs below are rounded to six decimal places and match the golden vectors in [test_vectors.h](deployment/ra6m3/generated/test_vectors.h).
+
+| Test | Reference SOH output |
+|---:|---:|
+| 1 | 0.957583 |
+| 2 | 0.828741 |
+| 3 | 0.845538 |
+| 4 | 0.893153 |
+| 5 | 0.945897 |
+| 6 | 0.913880 |
+| 7 | 0.867005 |
+| 8 | 0.864610 |
+| 9 | 0.908946 |
+| 10 | 0.824659 |
+
+The deployed student produces an SOH estimate in approximately 3.3 ms using the following inference flow:
+
+```text
+Partial charging curve → 51-point normalized feature vector → Tiny student → SOH estimate
+```
+
+The current embedded validation covers neural-network inference using preprocessed charging vectors. Raw voltage/current preprocessing is performed outside the microcontroller and is excluded from the reported inference latency.
 
 ## Structure
 

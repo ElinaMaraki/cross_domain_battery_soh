@@ -22,7 +22,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     stages = parser.add_mutually_exclusive_group()
     for stage, help_text in (
-        ("all", "Run model, swarm, student, and both deployment exports (default)."),
+        ("all", "Run model, swarm, student, both deployment exports, and plots (default)."),
         ("model", "Train the single adaptation model."),
         ("swarm", "Train only the swarm."),
         ("student", "Train the student using an existing teacher."),
@@ -57,6 +57,7 @@ def main():
     parser.add_argument("--output-dir", type=Path, help="Experiment output root (default: runs/cross).")
     parser.add_argument("--export-dir", type=Path, help="Header destination (default: deployment/ra6m3/generated, or OUTPUT_DIR/generated).")
     parser.add_argument("--num-tests", type=int, default=10)
+    parser.add_argument("--no-plots", "-noplots", action="store_true", help="Skip the final plotting step in --all.")
     args = parser.parse_args()
 
     for settings in (member, student, swarm):
@@ -94,7 +95,7 @@ def main():
     if args.stage in {"all", "model"}:
         from scripts.cross.train_cross_model import run_single_cross_experiment
 
-        run_single_cross_experiment(
+        model_result = run_single_cross_experiment(
             seed=args.model_seed if args.model_seed is not None else swarm["base_seed"],
             source_split_seed=swarm["source_split_seed"],
             output_dir=output / "model", **member,
@@ -102,19 +103,19 @@ def main():
     if args.stage in {"all", "swarm"}:
         from scripts.cross.train_cross_swarm import run_cross_swarm
 
-        result = run_cross_swarm(
+        swarm_result = run_cross_swarm(
             **swarm, training_config=member, output_dir=output / "swarm",
         )
-        teacher_csv = result["paths"]["swarm_predictions"]
+        teacher_csv = swarm_result["paths"]["swarm_predictions"]
     if args.stage in {"all", "student"}:
         from scripts.cross.train_cross_student import run_cross_student
 
         if teacher_csv is not None:
             student["teacher_csv"] = teacher_csv
-        result = run_cross_student(
+        student_result = run_cross_student(
             seed=student_seed, output_dir=output / "students", **student,
         )
-        checkpoint = result["paths"]["checkpoint"]
+        checkpoint = student_result["paths"]["checkpoint"]
     if args.stage in {"all", "export"}:
         export_dir = args.export_dir or (
             output / "generated" if args.output_dir else PROJECT_ROOT / "deployment/ra6m3/generated"
@@ -130,6 +131,21 @@ def main():
             ]
             if script == "export_test_vectors.py":
                 command += ["--num-tests", str(args.num_tests)]
+            subprocess.run(command, check=True)
+
+    if args.stage == "all" and not args.no_plots:
+        print("\nGenerating plots for this main experiment...")
+        for script, run_dir in (
+            ("plot_single_model_results.py", output / "model"),
+            ("plot_swarm_results.py", swarm_result["output_dir"]),
+            ("plot_student_results.py", student_result["output_dir"]),
+        ):
+            command = [
+                sys.executable, str(PROJECT_ROOT / "scripts/plots" / script),
+                "--run-dir", str(run_dir),
+            ]
+            if script == "plot_single_model_results.py":
+                command += ["--run-name", model_result["run_name"]]
             subprocess.run(command, check=True)
 
 

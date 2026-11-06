@@ -22,7 +22,7 @@
     "kappa1": 1.0,
     "kappa2": 0.05,
     "kappa3": 0.2,
-    "min_epochs": 20,
+    "min_epochs": 80,
     "max_epochs": 200,
     "early_stopping_epochs": 30,
     "min_delta": 0.0001,

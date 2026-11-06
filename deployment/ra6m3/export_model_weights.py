@@ -16,7 +16,6 @@ from pathlib import Path
 
 import torch
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CHECKPOINT = Path("deployment/deployment_model/tiny_student_beta0p25_seed45.pt")
 DEFAULT_OUTPUT = Path(__file__).parent / "generated" / "model_weights.h"
