@@ -237,9 +237,6 @@ def run_cross_student(
         "target_split_summary": output_dir / "target_split_summary.csv",
     }
 
-    # Reuse the NASA student's sample-key alignment and retained teacher mean.
-    # StudentTargetDataset exposes curves, anchor masks and teacher predictions,
-    # never the true Oxford SOH or any reserved future curves.
     teacher_mean = load_teacher_predictions(teacher_csv, tgt_df_adapt)
     if teacher_mean.shape != (len(x_target_adapt), 1) or not torch.isfinite(teacher_mean).all():
         raise ValueError("Every Oxford adaptation row must have one finite retained teacher prediction.")

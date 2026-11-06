@@ -108,9 +108,6 @@ transductive experiment. No chronological holdout or fixed cycle window is used.
     first_cycle_mask = data["target_first_cycle_mask"]
     tgt_df = data["tgt_df"].copy().reset_index(drop=True)
 
-    # Reuse the NASA student's sample-key alignment and retained teacher mean.
-    # StudentTargetDataset exposes curves, anchor masks and teacher predictions,
-    # never the Oxford SOH column from tgt_df.
     teacher_mean = load_teacher_predictions(teacher_csv, tgt_df)
     if teacher_mean.shape != (len(x_target_all), 1) or not torch.isfinite(teacher_mean).all():
         raise ValueError("Every Oxford target must have one finite retained teacher prediction.")
